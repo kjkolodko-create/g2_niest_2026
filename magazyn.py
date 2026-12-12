@@ -96,3 +96,13 @@ def filtruj_niskie_stany(df: pd.DataFrame, prog: int = 5) -> pd.DataFrame:
     Dodatkowa funkcja: zwraca towary, których stan jest mniejszy lub równy podanemu progowi.
     """
     return df[df["liczba"] <= prog].copy()
+def oblicz_wartosc_magazynu(df: pd.DataFrame, ceny: dict[str, float]) -> pd.DataFrame:
+    """
+    Dodatkowa funkcja: zwraca kopię tabeli z kolumnami 'cena_jedn' oraz 'wartosc_pln'.
+    Dla towarów spoza słownika cen przyjmuje cenę domyślną 0.0 zł.
+    """
+    wynik = df.copy()
+    ceny_mapowane = wynik["nazwa"].map(ceny).fillna(0.0).astype("float64")
+    wynik["cena_jedn"] = ceny_mapowane
+    wynik["wartosc_pln"] = (wynik["liczba"].astype("float64") * wynik["cena_jedn"]).round(2)
+    return wynik
